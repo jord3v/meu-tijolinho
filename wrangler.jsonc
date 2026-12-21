@@ -1,0 +1,41 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "meu-tijolinho",
+  "main": "src/server/index.ts",
+  // URL pública workers.dev habilitada já no deploy: sem isto, o fluxo
+  // do botão Deploy to Cloudflare pode deixar a URL de production
+  // desligada e a pessoa precisa habilitar na mão em Domains & Routes.
+  // A URL final é https://<nome-do-worker>.<subdomínio-da-conta>.workers.dev
+  // (o nome ganha sufixo se já houver outro Worker igual na conta).
+  "workers_dev": true,
+  "triggers": {
+    // 12h UTC = 9h em America/Sao_Paulo: push de depósito vencendo/
+    // atrasado e sequência em risco, com o app fechado.
+    "crons": ["0 12 * * *"]
+  },
+  "compatibility_date": "2025-09-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "none",
+    "run_worker_first": ["/*"]
+  },
+  "vars": {
+    "APP_NAME": "Tijolinho"
+  },
+  // O database_id abaixo é um placeholder: o botão "Deploy to
+  // Cloudflare" provisiona o D1 da instância de quem hospeda e
+  // substitui este valor no repositório clonado. As migrations em
+  // migrations/ são aplicadas pelo script "deploy" do package.json
+  // (pelo binding DB). Localmente, o wrangler usa um D1 em .wrangler/.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "tijolinho",
+      "database_id": "3bcd4080-4074-4f12-8276-c7624b8f00e2",
+      "migrations_dir": "migrations"
+    }
+  ]
+}
